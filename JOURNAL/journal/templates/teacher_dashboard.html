@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Журнал</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; background-color: #f4f6f9; color: #333; }
+        .container { max-width: 1100px; margin: 20px auto; padding: 20px; }
+
+        /* Новый контейнер для шапки (Заголовок + Кнопка) */
+        .header-content {
+            display: flex;
+            justify-content: space-between; /* Разносит элементы по краям */
+            align-items: center; /* Выравнивает по вертикали */
+            margin-bottom: 20px;
+        }
+
+        h1 { font-size: 2em; margin: 0; } /* Убрали margin-bottom, так как он теперь у контейнера */
+        h2 { font-size: 1.5em; }
+
+        .course-list { list-style: none; padding: 0; }
+
+        .course-item {
+            padding: 15px; margin-bottom: 10px; background: white;
+            border-radius: 8px; border: 1px solid #ccc;
+        }
+
+        /* Стили для кнопки выхода */
+        .logout-btn { 
+            background-color: #d32f2f; 
+            color: white;
+            padding: 10px 20px; 
+            border-radius: 5px; 
+            border: none; 
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.2s;
+        }
+        .logout-btn:hover {
+            background-color: #b71c1c;
+        }
+
+        /* адаптация для фильтров */
+        form.filters {
+            display: flex; gap: 20px; align-items: flex-end;
+        }
+
+        /* ========================================= */
+        /* АДАПТИВНОСТЬ (МОБИЛЬНЫЕ)                  */
+        /* ========================================= */
+        @media (max-width: 768px) {
+            .container { padding: 10px; margin: 0; }
+            
+            /* Перестраиваем шапку вертикально */
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            h1 { font-size: 1.4em; }
+            h2 { font-size: 1.2em; }
+
+            /* Кнопка выхода на всю ширину */
+            .logout-btn {
+                width: 100%;
+                padding: 12px;
+            }
+
+            /* Фильтры */
+            form.filters {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            form.filters div,
+            form.filters button,
+            form.filters a {
+                width: 100%;
+            }
+
+            .course-item {
+                padding: 12px;
+                font-size: 0.95em;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header-content">
+        <h1>Панель преподавателя: {{ teacher_name }}</h1>
+        
+        <form action="{% url 'logout' %}" method="post" style="margin: 0;">
+            {% csrf_token %}
+            <button type="submit" class="logout-btn">Выйти</button>
+        </form>
+    </div>
+
+    <div style="padding: 15px; background:#f0f8ff; border-radius:8px; border:1px solid #ccc; margin-bottom:20px;">
+        <h3>Фильтр</h3>
+
+        <form method="get" action="{% url 'teacher_dashboard' %}" class="filters">
+
+            <div>
+                <label>Предмет:</label>
+                <select name="subject" style="padding:8px; width:100%;">
+                    <option value="">— Все —</option>
+                    {% for subject in all_subjects %}
+                    <option value="{{ subject.id }}"
+                        {% if selected_subject|slugify == subject.id|slugify %}selected{% endif %}>
+                        {{ subject.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+
+
+            </div>
+            <div>
+                <label>Группа:</label>
+                <input type="text" name="group_search" value="{{ search_query }}"
+                       placeholder="Напр. П-41"
+                       style="padding:8px; width:100%; border:1px solid #ccc;">
+            </div>
+
+            <button type="submit" style="padding:10px; background:#38a169; color:white; border:none; border-radius:4px;">
+                Применить
+            </button>
+
+            {% if selected_subject or search_query %}
+            <a href="{% url 'teacher_dashboard' %}"
+               style="padding:10px; text-align:center; background:#e57373; color:white; border-radius:4px;">
+                Сбросить
+            </a>
+            {% endif %}
+        </form>
+        
+    </div>
+
+    <h2>Ваши курсы ({{ courses|length }} найдено)</h2>
+
+    <ul class="course-list">
+        {% for course in courses %}
+        <li class="course-item">
+            <a href="{% url 'gradebook_view' course.id %}"
+               style="font-size:1.1em; font-weight:bold; color:#1e88e5; text-decoration:none;">
+                {{ course.subject.name }} ({{ course.group.name }})
+            </a>
+        </li>
+        {% endfor %}
+    </ul>
+
+</div>
+
+</body>
+</html>

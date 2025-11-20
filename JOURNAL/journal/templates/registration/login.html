@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Вхід | Журнал</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        /* Общий стиль страницы */
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: #e3f2fd; /* Очень светлый голубой фон */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh; /* Занимает всю высоту viewport */
+            margin: 0;
+        }
+
+        /* Контейнер формы */
+        .login-container {
+            background-color: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #1e88e5; /* Синий заголовок */
+            margin-bottom: 30px;
+            font-size: 2em;
+            border-bottom: 2px solid #e3f2fd;
+            padding-bottom: 10px;
+        }
+
+        /* Поля ввода и кнопка */
+        input[type="text"], 
+        input[type="password"] {
+            width: 100%;
+            padding: 12px 20px;
+            margin: 8px 0;
+            display: inline-block;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+        input[type="text"]:focus, 
+        input[type="password"]:focus {
+            border-color: #1e88e5;
+            outline: none;
+        }
+        
+        .login-btn {
+            background-color: #1e88e5; /* Синяя кнопка */
+            color: white;
+            padding: 14px 20px;
+            margin: 8px 0;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 1.1em;
+            transition: background-color 0.3s;
+        }
+        .login-btn:hover {
+            background-color: #0d47a1;
+        }
+
+        /* Сообщения об ошибках */
+        .error-message {
+            color: #d32f2f;
+            background-color: #ffebee;
+            border: 1px solid #d32f2f;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-size: 0.9em;
+        }
+        
+        /* Информация о проекте */
+        .project-info {
+            margin-top: 25px;
+            color: #777;
+            font-size: 0.85em;
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-container">
+    <h1>Вхід в систему</h1>
+
+    {# Отображение ошибок формы #}
+    {% if form.errors %}
+        <div class="error-message">
+            <p>Невірне ім'я користувача або пароль. Будь ласка, спробуйте ще раз.</p>
+        </div>
+    {% endif %}
+
+    <form method="post" action="{% url 'login' %}">
+        {% csrf_token %}
+        
+        {# Поле для имени пользователя #}
+        <input type="text" name="{{ form.username.name }}" id="{{ form.username.id_for_label }}" 
+               placeholder="Ім'я користувача" required 
+               value="{{ form.username.value|default:'' }}">
+        
+        {# Поле для пароля #}
+        <input type="password" name="{{ form.password.name }}" id="{{ form.password.id_for_label }}" 
+               placeholder="Пароль" required>
+        
+        {# ЧЕКБОКС "ЗАПОМНИТЬ МЕНЯ" #}
+        <div style="margin-bottom: 15px; text-align: left; padding-top: 5px;">
+             <label>
+                 <input type="checkbox" name="remember_me" id="remember_me" checked>
+                 Запам'ятати мене
+             </label>
+         </div>
+
+        {# Скрытое поле для перенаправления #}
+        <input type="hidden" name="next" value="{{ next }}" />
+
+        <button type="submit" class="login-btn">Увійти</button>
+        
+    </form>
+
+    <p class="project-info">
+        ДФКР - електронний журнал
+    </p>
+</div>
+
+</body>
+</html>

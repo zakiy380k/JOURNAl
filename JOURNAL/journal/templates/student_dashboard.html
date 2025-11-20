@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Журнал Студента</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; background-color: #f4f6f9; color: #333; }
+        .container { max-width: 1200px; margin: 20px auto; padding: 20px; }
+
+        h1 { color: #1e88e5; border-bottom: 3px solid #1e88e5; padding-bottom: 10px; margin-bottom: 20px; }
+        h2 { color: #555; font-size: 1.4em; margin-bottom: 20px; }
+
+        .logout-btn {
+            background-color: #e57373; color: white; padding: 10px 15px;
+            border: none; border-radius: 5px; cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .logout-btn:hover { background-color: #d32f2f; }
+
+        .info-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+
+        /* средний балл */
+        .overall-average-block {
+            margin-bottom: 25px; padding: 15px; background-color: #e8f5e9;
+            border-radius: 8px; border-left: 5px solid #4caf50; font-size: 1.1em;
+        }
+        .average-value { font-size: 1.4em; font-weight: bold; color: #4caf50; }
+
+        /* предметы */
+        .subject-block { margin-bottom: 20px; border-radius: 8px; overflow: hidden;
+            border: 1px solid #ddd; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+
+        .collapsible {
+            background-color: #f0f8ff; cursor: pointer; padding: 16px;
+            border: none; width: 100%; text-align: left; font-size: 1.1em;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+
+        .content {
+            padding: 0 16px; max-height: 0; overflow: hidden;
+            transition: max-height 0.3s ease-out; background-color: white;
+        }
+
+        /* таблица */
+        .table-wrapper {
+            overflow-x: auto;
+            width: 100%;
+        }
+
+        table { width: 100%; border-collapse: collapse; min-width: 600px; }
+        th, td { border: 1px solid #eee; padding: 10px; text-align: left; }
+        th { background-color: #4dd0e1; color: white; }
+
+        /* оценки */
+        .grade { padding: 4px 8px; border-radius: 5px; font-weight: bold; }
+
+        .grade-10, .grade-11, .grade-12 { background-color: #2ecc71; color: white; }
+        .grade-7, .grade-8, .grade-9 { background-color: #3498db; color: white; }
+        .grade-4, .grade-5, .grade-6 { background-color: #ffb74d; color: #e65100; }
+        .grade-1, .grade-2, .grade-3 { background-color: #ef9a9a; color: #b71c1c; }
+
+        /* адаптация под телефоны */
+        @media (max-width: 768px) {
+            .container { padding: 10px; margin: 0; }
+
+            h1 { font-size: 1.5em; }
+            h2 { font-size: 1.1em; }
+
+            .collapsible { padding: 12px; font-size: 1em; flex-direction: column; align-items: flex-start; gap: 6px; }
+
+            .overall-average-block { font-size: 1em; }
+
+            table th, table td { padding: 8px; font-size: 0.9em; }
+
+            .table-wrapper { border-radius: 5px; overflow-x: auto; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <div class="info-header">
+            <h1>Журнал Студента</h1>
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="logout-btn">🚪 Вийти</button>
+            </form>
+        </div>
+
+        <h2>{{ full_name }} (Група: {{ group_name }})</h2>
+
+        {% if overall_average %}
+        <div class="overall-average-block">
+            Общий средний балл: <span class="average-value">{{ overall_average }}</span>
+        </div>
+        {% endif %}
+
+        {% for subject, data in grades_by_subject.items %}
+        <div class="subject-block">
+
+            <button class="collapsible">
+                {{ subject }}
+                {% if data.average_grade %}
+                    <span>(Ср: {{ data.average_grade }})</span>
+                {% endif %}
+                <span style="font-size:0.8em;color:#777;">Преподаватель: {{ data.teacher_name }}</span>
+            </button>
+
+            <div class="content">
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Дата</th>
+                                <th>Оценка</th>
+                                <th>Тип работы</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for grade in data.grades %}
+                            <tr>
+                                <td>{{ grade.date|date:"d.m.Y" }}</td>
+                                <td><span class="grade grade-{{ grade.value_int }}">{{ grade.value }}</span></td>
+                                <td>{{ grade.type }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="3">Нет оценок.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+        {% endfor %}
+    </div>
+
+<script>
+    document.querySelectorAll(".collapsible").forEach(btn => {
+        btn.addEventListener("click", function() {
+            this.classList.toggle("active");
+            let content = this.nextElementSibling;
+            content.style.maxHeight = content.style.maxHeight ? null : content.scrollHeight + "px";
+        });
+    });
+</script>
+
+</body>
+</html>

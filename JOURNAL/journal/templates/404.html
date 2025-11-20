@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Ошибка 404 | Страница не найдена</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; padding: 50px; background-color: #f8f9fa; }
+        .error-container { background-color: #ffffff; padding: 40px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); display: inline-block; }
+        h1 { color: #dc3545; font-size: 3em; margin-bottom: 10px; }
+        p { color: #6c757d; font-size: 1.2em; }
+        a { color: #007bff; text-decoration: none; font-weight: bold; }
+        a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="error-container">
+        <h1>404</h1>
+        <h2>Страница не найдена 🙁</h2>
+        <p>К сожалению, запрошенный вами адрес **{{ request_path }}** не существует.</p>
+        <p>Пожалуйста, вернитесь на <a href="{% url 'dashboard_router' %}">главную страницу</a>.</p>
+    </div>
+</body>
+</html>
